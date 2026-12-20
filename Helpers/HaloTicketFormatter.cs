@@ -1,9 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using SyncroToHalo.Models.HaloModels;
 using SyncroToHalo.Models.SyncroModels;
-using System;
 using System.Net;
-using System.Linq;
 
 namespace SyncroToHalo.Helpers
 {
