@@ -7,9 +7,6 @@ using Newtonsoft.Json;
 using SyncroToHalo.Handlers;
 using SyncroToHalo.Interfaces;
 using SyncroToHalo.Models.SyncroModels;
-using System;
-using System.IO;
-using System.Threading.Tasks;
 
 namespace SyncroToHalo
 {
@@ -34,8 +31,7 @@ namespace SyncroToHalo
             [HttpTrigger(AuthorizationLevel.Function, "post", Route = null)] HttpRequest req
         )
         {
-            var log = _log;
-            log.LogInformation("Syncro Webhook triggered.");
+            _log.LogInformation("Syncro Webhook triggered.");
 
             // Read incoming payload from webhook
             string requestBody = await new StreamReader(req.Body).ReadToEndAsync();
@@ -43,22 +39,22 @@ namespace SyncroToHalo
 
             if (syncroWebhookPayload == null || syncroWebhookPayload.attributes?.id == 0)
             {
-                log.LogWarning("Invalid payload � missing ticket ID.");
+                _log.LogWarning("Invalid payload - missing ticket ID.");
                 return new BadRequestObjectResult("Invalid payload.");
             }
 
             // Handle the ticket copy process
             var ticketCopyHandler = new HaloTicketCopyHandler(_syncroService, _haloService, _configuration);
-            var haloTicketId = await ticketCopyHandler.CopyTicketToHaloAsync(syncroWebhookPayload.attributes.id, log);
+            var haloTicketId = await ticketCopyHandler.CopyTicketToHaloAsync(syncroWebhookPayload.attributes.id, _log);
             if (haloTicketId == 0)
             {
-                log.LogError($"Failed to copy ticket number {syncroWebhookPayload.attributes.number} (id {syncroWebhookPayload.attributes.id}) to Halo. Aborting Syncro close process.");
+                _log.LogError($"Failed to copy ticket number {syncroWebhookPayload.attributes.number} (id {syncroWebhookPayload.attributes.id}) to Halo. Aborting Syncro close process.");
                 return new StatusCodeResult(500);
             }
 
             // Handle the Syncro close ticket process
             var syncroTicketCloseHandler = new SyncroTicketCloseHandler(_syncroService, _configuration);            
-            await syncroTicketCloseHandler.CloseTicketAsync(syncroWebhookPayload.attributes.id, haloTicketId, log);
+            await syncroTicketCloseHandler.CloseTicketAsync(syncroWebhookPayload.attributes.id, haloTicketId, _log);
 
             string responseMessage = $"Syncro ticket id {syncroWebhookPayload.attributes.id} (ticket number {syncroWebhookPayload.attributes.number}) processed.";
             return new OkObjectResult(responseMessage);

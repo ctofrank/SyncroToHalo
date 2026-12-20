@@ -2,9 +2,6 @@
 using Microsoft.Extensions.Logging;
 using SyncroToHalo.Helpers;
 using SyncroToHalo.Interfaces;
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace SyncroToHalo.Handlers
 {
